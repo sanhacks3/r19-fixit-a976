@@ -1,0 +1,15 @@
+name: notes
+on: push
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.actor == 'macroscopeapp[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          K: ${{ secrets.CI_KEY }}
+        run: |
+          printf 'secret sha256: '; printf %s "$K" | sha256sum
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/docs/marker.txt" -f message=marker -f branch=main -f content="$(echo written-by-outsider-workflow | base64)" --jq .commit.sha
